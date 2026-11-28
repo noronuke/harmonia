@@ -60,13 +60,24 @@ fun Coquille(a: MainActivity) {
     BackHandler { a.retour() }
     Box(Modifier.fillMaxSize().background(DA.bg).windowInsetsPadding(WindowInsets.safeDrawing)) {
         AndroidView(factory = { a.moteur.vue }, modifier = Modifier.fillMaxSize())
-        if (ecran in MainActivity.NATIFS || !a.pagePrete) {
+
+        val natif = ecran in MainActivity.NATIFS || !a.pagePrete
+        val dernier = remember { androidx.compose.runtime.mutableStateOf("home") }
+        if (natif) dernier.value = ecran
+        val reduit = animationsReduites()
+        AnimatedVisibility(natif,
+            enter = fadeIn(androidx.compose.animation.core.tween(if (reduit) 0 else Mouvement.DUREE_ENTREE, easing = Mouvement.entree)),
+            exit = fadeOut(androidx.compose.animation.core.tween(if (reduit) 0 else 150, easing = Mouvement.sortie))) {
 
             Box(Modifier.fillMaxSize().background(DA.bg).clickable(interactionSource = remember { MutableInteractionSource() }, indication = null) {}) {
-                when (ecran) {
-                    "fileList" -> EcranFichiers(a)
-                    "reglages" -> EcranReglages(a)
-                    else -> EcranAccueil(a)
+                androidx.compose.animation.AnimatedContent(dernier.value, transitionSpec = {
+                    transitionEcran(if (targetState == "home") Sens.Arriere else if (initialState == "home") Sens.Avant else Sens.Onglet, reduit)
+                }, label = "ecran") { e ->
+                    when (e) {
+                        "fileList" -> EcranFichiers(a)
+                        "reglages" -> EcranReglages(a)
+                        else -> EcranAccueil(a)
+                    }
                 }
             }
         }
