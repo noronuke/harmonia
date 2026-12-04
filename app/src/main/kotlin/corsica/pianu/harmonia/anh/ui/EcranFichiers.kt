@@ -66,6 +66,7 @@ fun EcranFichiers(a: MainActivity) {
         } catch (_: Exception) { emptyList() }
     }
 
+    Box(Modifier.fillMaxSize()) {
     Column(Modifier.fillMaxSize()) {
         EnTete(a, "Fichiers d'accord")
         LazyColumn(
@@ -81,7 +82,7 @@ fun EcranFichiers(a: MainActivity) {
             }
             if (l != null) items(l, key = { it.id }) { f ->
                 var menu by remember { mutableStateOf(false) }
-                Box(Modifier.colonne()) {
+                Box(Modifier.animateItem(fadeInSpec = androidx.compose.animation.core.tween(380), placementSpec = null, fadeOutSpec = null).colonne()) {
                     BoutonCarte(null, f.nom, listOf(f.sous, f.details).filter { it.isNotBlank() }.joinToString("\n"),
                         droite = { if (f.ouvert) Icon(Icones.coche, "Fichier ouvert", tint = DA.gold, modifier = Modifier.size(20.dp)) else Icon(Icones.chevron, null, tint = DA.ink3, modifier = Modifier.size(18.dp)) },
                         appuiLong = { menu = true }
@@ -131,6 +132,9 @@ fun EcranFichiers(a: MainActivity) {
                 }
             }
         }
+    }
+
+    VoileQuarte(enCours = liste == null, reessayer = { relire++ }, texteDelai = "La liste des fichiers ne vient pas", cy = 0.7f)
     }
 
     aSupprimer?.let { f ->
