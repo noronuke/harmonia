@@ -70,6 +70,14 @@ class MoteurPage(private val activite: MainActivity, private val ecouteur: Ecout
         vue.addJavascriptInterface(Pont(), "HarmoniaNatif")
         vue.setBackgroundColor(Color.parseColor(if (activite.sombre()) "#131513" else "#F2EFE6"))
         vue.webViewClient = object : WebViewClient() {
+
+            override fun onRenderProcessGone(v: WebView, detail: android.webkit.RenderProcessGoneDetail): Boolean {
+                micro.arreter()
+                try { (v.parent as? android.view.ViewGroup)?.removeView(v); v.destroy() } catch (_: Exception) {}
+                if (!activite.isFinishing && !activite.isDestroyed) activite.recreate()
+                return true
+            }
+
             override fun shouldInterceptRequest(v: WebView, r: WebResourceRequest): WebResourceResponse? =
                 if (r.url.host == HOTE && r.url.path == "/assets/harmonia.html") servir() else chargeur.shouldInterceptRequest(r.url)
         }
@@ -274,6 +282,8 @@ class MoteurPage(private val activite: MainActivity, private val ecouteur: Ecout
                                   else WebMessageCompat(Base64.encodeToString(octets.array(), 0, n * 4, Base64.NO_WRAP))
                     try { c.postMessage(message) } catch (_: Exception) {}
                 }
+
+                if (enreg === r) { arreter(); etat = "erreur" }
             }.apply { name = "Harmonia-micro"; isDaemon = true; start() }
             etat = "ok"
             return etat
